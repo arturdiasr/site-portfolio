@@ -4,7 +4,7 @@ import { imageRatio, shareImage, urlForImage } from "@/sanity/lib/image";
 import { Link } from "next-view-transitions";
 import JustifiedGrid, { tileSizes } from "@/components/JustifiedGrid";
 import PhotoCard from "@/components/PhotoCard";
-import SanityImage from "@/components/SanityImage";
+import RotatingCardImage from "@/components/RotatingCardImage";
 import LatestWorksCarousel from "@/components/LatestWorksCarousel";
 import TestimonialsSection from "@/components/TestimonialsSection";
 
@@ -133,8 +133,15 @@ export default async function Portfolio() {
     });
   }
 
-  // A foto de abertura não se repete logo abaixo: no card da categoria ela vai para o fim da rotação
   const hero = await getHeroPhoto();
+
+  // A abertura começa pela foto principal e passa pelas outras capas horizontais
+  const heroPhotos = [hero, ...rawCategories
+    .filter((cat: any) => imageRatio(cat.categoryCover, cat.categoryAspect) > 1.1)
+    .map((cat: any) => cat.categoryCover)].filter((photo) => photo?.asset);
+  const heroImages = [...new Set(heroPhotos.map((photo) => urlForImage(photo).width(2560).url()))];
+
+  // A foto de abertura não se repete logo abaixo: no card da categoria ela vai para o fim da rotação
   for (const item of hero ? items : []) {
     const [first, second, ...rest] = item.rotationImages;
     if (!second || !first.includes(urlForImage(hero).url().split('?')[0])) continue;
@@ -194,23 +201,24 @@ export default async function Portfolio() {
   return (
     <div className="w-full">
       <section className="bleed relative h-[100svh] min-h-[560px] overflow-hidden bg-black text-white">
-        {hero && (
-          <SanityImage
-            src={urlForImage(hero).width(2560).url()}
-            alt="Fotografia de show por Artur Dias"
-            fill
-            preload
+        {heroImages.length > 0 && (
+          <RotatingCardImage
+            images={heroImages}
+            alt="Fotografia de Artur Dias"
+            priority
+            interval={5500}
             sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
             className="object-cover object-[center_30%]"
           />
         )}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),transparent_22%,transparent_50%,rgba(0,0,0,.85))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.6),transparent_25%,transparent_50%,rgba(0,0,0,.85))]" />
         <div className="absolute inset-x-6 md:inset-x-6 xl:inset-x-10 bottom-8 md:bottom-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tighter leading-[1.08] text-balance">
-            Shows, arquitetura e pessoas.
-            <br />
-            Brasília e todo o Brasil.
-          </h1>
+          <div>
+            <h1 className="text-4xl lg:text-6xl font-extrabold tracking-tighter leading-[1.05] text-balance">
+              O instante certo, para sempre.
+            </h1>
+            <p className="mt-3 text-base md:text-lg text-white/85">Fotógrafo em Brasília</p>
+          </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0 text-sm font-bold text-center">
             <a href="#portfolio" className="bg-white text-black px-7 py-4 hover:bg-neutral-200 transition-colors">
               Ver portfólio
