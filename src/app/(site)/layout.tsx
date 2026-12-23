@@ -5,7 +5,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import ScrollToTop from "@/components/ScrollToTop";
-import AnimatedBackground from "@/components/AnimatedBackground";
 import SmoothScroll from "@/components/SmoothScroll";
 
 // Fonte "Outfit" traz um ar muito moderno, jovem e geométrico
@@ -16,7 +15,7 @@ const mainFont = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.arturdiasfotografia.com.br"),
-  title: "Artur Dias | Fotografia",
+  title: { default: "Artur Dias | Fotografia", template: "%s | Artur Dias Fotografia" },
   description: "Portfólio de fotografia de eventos, arquitetura, música e ensaios em Brasília.",
   keywords: ["Fotografia", "Fotógrafo em Brasília", "Eventos", "Arquitetura", "Ensaios", "Música", "Shows"],
   icons: {
@@ -67,9 +66,8 @@ export default function SiteLayout({
   return (
     <div className={`${mainFont.className} antialiased min-h-screen flex flex-col text-black relative`}>
       <SmoothScroll />
-      <AnimatedBackground />
       <Header />
-      <main className="flex-grow w-full mx-auto px-6 sm:px-10 md:px-16 xl:px-24 max-w-[2560px]">
+      <main className="flex-grow w-full mx-auto site-main">
         {children}
       </main>
       <Footer />

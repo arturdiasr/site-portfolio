@@ -15,3 +15,30 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Margens do site. As fotos usam uma margem menor que os textos. */
+.site-main {
+  --pad: 1.5rem;
+  --photo-pad: 1rem;
+  padding-inline: var(--pad);
+}
+@media (min-width: 768px) {
+  .site-main { --pad: 4rem; --photo-pad: 1.5rem; }
+}
+@media (min-width: 1280px) {
+  .site-main { --pad: 6rem; --photo-pad: 2.5rem; }
+}
+.bleed { margin-inline: calc(var(--pad) * -1); }
+.bleed-grid { margin-inline: calc(var(--photo-pad) - var(--pad)); }
+
+.justified {
+  --gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+.justified > * { position: relative; width: var(--m); }
+@media (min-width: 768px) {
+  .justified { --gap: 0.75rem; }
+  .justified > * { width: var(--d); }
+}

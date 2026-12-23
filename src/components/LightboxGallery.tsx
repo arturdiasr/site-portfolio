@@ -2,15 +2,26 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import MasonryGrid from '@/components/MasonryGrid';
+import JustifiedGrid, { tileSizes } from '@/components/JustifiedGrid';
+import PhotoCard from '@/components/PhotoCard';
+import SanityImage from '@/components/SanityImage';
 
 interface LightboxImage {
   url: string;
   alt: string;
-  aspectRatio?: number;
+  aspectRatio: number;
 }
 
-export default function LightboxGallery({ images }: { images: LightboxImage[] }) {
+interface Project {
+  href: string;
+  title: string;
+  cover: string;
+  aspectRatio: number;
+}
+
+export default function LightboxGallery({ images, projects = [] }: { images: LightboxImage[]; projects?: Project[] }) {
+  const ratios = [...projects, ...images].map((item) => item.aspectRatio);
+  const sizes = tileSizes(ratios);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
 
@@ -67,37 +78,39 @@ export default function LightboxGallery({ images }: { images: LightboxImage[] })
 
   return (
     <>
-      <MasonryGrid>
-        {images.map((img, index) => {
-          const isLandscape = img.aspectRatio && img.aspectRatio > 1;
-          const aspectClass = isLandscape ? "aspect-[3/2]" : "aspect-[4/5]";
-
-          return (
-            <div
-              key={index}
-              className={`group relative break-inside-avoid mb-6 w-full block overflow-hidden bg-neutral-100 shadow-sm hover:shadow-xl transition-all duration-500 cursor-zoom-in ${aspectClass}`}
-              onClick={() => setSelectedIndex(index)}
+      <JustifiedGrid ratios={ratios}>
+        {[
+          ...projects.map((project, i) => (
+            <PhotoCard
+              key={project.href}
+              href={project.href}
+              title={project.title}
+              images={project.cover ? [project.cover] : []}
+              sizes={sizes[i]}
+              priority={i < 3}
+            />
+          )),
+          ...images.map((img, i) => (
+            <button
+              key={img.url}
+              type="button"
+              className="group absolute inset-0 overflow-hidden bg-neutral-100 cursor-zoom-in"
+              onClick={() => setSelectedIndex(i)}
               onContextMenu={(e) => e.preventDefault()}
+              aria-label={`Ampliar: ${img.alt}`}
             >
-              <img
+              <SanityImage
                 src={img.url}
                 alt={img.alt}
-                className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-                loading="lazy"
+                fill
+                sizes={sizes[projects.length + i]}
+                loading={projects.length + i < 3 ? 'eager' : 'lazy'}
+                className="object-cover select-none pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.025]"
               />
-              {/* Indicador Sutil de Ampliação no Hover */}
-              <div className="hidden md:flex absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-end justify-between p-4 pointer-events-none">
-                <span className="font-mono text-[10px] tracking-[0.2em] text-white/80">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span className="text-white text-[10px] tracking-[0.22em] uppercase font-medium bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-xs border border-white/10">
-                  Ampliar
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </MasonryGrid>
+            </button>
+          )),
+        ]}
+      </JustifiedGrid>
 
       {/* Lightbox Editorial Imersivo */}
       <AnimatePresence>

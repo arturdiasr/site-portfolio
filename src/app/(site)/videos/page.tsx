@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import { client } from "@/sanity/lib/client";
 import { urlForImage } from "@/sanity/lib/image";
 import Link from "next/link";
 import VideoCard from "@/components/VideoCard";
 
 export const revalidate = 0;
+export const metadata: Metadata = {
+  title: "Vídeos",
+  description: "Vídeos de arquitetura, eventos e música por Artur Dias, em Brasília.",
+};
 
 export default async function VideosPage() {
   const query = `*[_type == "featuredVideo"] | order(order asc, _createdAt asc) {
@@ -19,7 +24,7 @@ export default async function VideosPage() {
   const videos = await client.fetch(query);
 
   return (
-    <div className="w-full space-y-20 pb-20">
+    <div className="w-full space-y-12 pb-20">
       <div className="pt-8 space-y-4 text-center">
         <Link href="/" className="text-gray-400 hover:text-black uppercase tracking-widest text-xs transition-colors mb-6 inline-block">
           &larr; Voltar
@@ -32,7 +37,7 @@ export default async function VideosPage() {
           Nenhum vídeo encontrado.
         </p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className={videos.length === 1 ? "max-w-5xl mx-auto" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"}>
           {videos.map((video: any) => {
             const isLandscape = video.format === 'Horizontal (ex: YouTube/Cinema)';
             const aspectClass = isLandscape ? "aspect-[3/2]" : "aspect-[4/5]";

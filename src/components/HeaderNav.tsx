@@ -14,6 +14,14 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Na página inicial o menu fica sobre a foto de abertura
+  const overPhoto = pathname === '/';
+  const linkColor = (active: boolean) =>
+    overPhoto
+      ? active ? 'text-white' : 'text-white/80 hover:text-white'
+      : active ? 'text-black' : 'text-black/60 hover:text-black';
+  const lineColor = overPhoto ? 'bg-white' : 'bg-black';
+
   const isPortfolioActive =
     pathname === '/' ||
     pathname.startsWith('/categoria') ||
@@ -41,22 +49,28 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
   }, [mobileOpen]);
 
   return (
-    <>
+    <header
+      className={`w-full flex items-center justify-between gap-6 px-4 md:px-6 xl:px-10 py-6 z-50 ${
+        overPhoto ? 'absolute top-0 left-0 text-white' : 'relative text-black'
+      }`}
+    >
+      <Link href="/" className="text-2xl md:text-3xl font-extrabold tracking-tighter uppercase">
+        Artur Dias
+      </Link>
+
       {/* NAVEGAÇÃO DESKTOP */}
-      <div className="hidden md:flex items-center space-x-6 sm:space-x-8 text-xs sm:text-sm uppercase tracking-widest font-semibold mix-blend-multiply text-black/90">
+      <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-xs lg:text-sm uppercase tracking-widest font-semibold">
         {/* Dropdown de Portfólio */}
         <div className="relative group py-2">
           <Link
             href="/"
-            className={`relative py-1 transition-colors duration-200 cursor-pointer block ${
-              isPortfolioActive ? 'text-black' : 'text-black/60 hover:text-black'
-            }`}
+            className={`relative py-1 transition-colors duration-200 cursor-pointer block ${linkColor(isPortfolioActive)}`}
           >
             Portfólio
             {isPortfolioActive && (
               <motion.span
                 layoutId="header-active-line"
-                className="absolute -bottom-1 left-0 right-0 h-[2px] bg-black rounded-full"
+                className={`absolute -bottom-1 left-0 right-0 h-[2px] rounded-full ${lineColor}`}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
               />
             )}
@@ -105,15 +119,13 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
         <div className="relative py-2">
           <Link
             href="/sobre"
-            className={`relative py-1 transition-colors duration-200 block ${
-              isAboutActive ? 'text-black' : 'text-black/60 hover:text-black'
-            }`}
+            className={`relative py-1 transition-colors duration-200 block ${linkColor(isAboutActive)}`}
           >
             Sobre & Contato
             {isAboutActive && (
               <motion.span
                 layoutId="header-active-line"
-                className="absolute -bottom-1 left-0 right-0 h-[2px] bg-black rounded-full"
+                className={`absolute -bottom-1 left-0 right-0 h-[2px] rounded-full ${lineColor}`}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
               />
             )}
@@ -124,15 +136,13 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
         <div className="relative py-2">
           <Link
             href="/cliente"
-            className={`relative py-1 transition-colors duration-200 block ${
-              isClientActive ? 'text-black' : 'text-black/60 hover:text-black'
-            }`}
+            className={`relative py-1 transition-colors duration-200 block ${linkColor(isClientActive)}`}
           >
             Área do Cliente
             {isClientActive && (
               <motion.span
                 layoutId="header-active-line"
-                className="absolute -bottom-1 left-0 right-0 h-[2px] bg-black rounded-full"
+                className={`absolute -bottom-1 left-0 right-0 h-[2px] rounded-full ${lineColor}`}
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
               />
             )}
@@ -145,7 +155,7 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
             href="https://www.instagram.com/arturdias/"
             target="_blank"
             rel="noopener noreferrer"
-            className="py-1 text-black/60 hover:text-black hover:scale-110 transition-all duration-200 flex items-center"
+            className={`py-1 transition-colors duration-200 flex items-center ${linkColor(false)}`}
             aria-label="Instagram"
           >
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -157,42 +167,21 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
             </svg>
           </Link>
         </div>
-      </div>
+      </nav>
 
-      {/* BARRA DE NAVEGAÇÃO MOBILE + BOTÃO GAVETA FULLSCREEN */}
-      <div className="flex md:hidden items-center justify-center gap-5 text-xs uppercase tracking-widest font-semibold text-black/90">
-        <Link
-          href="/"
-          className={`py-1.5 transition-colors ${isPortfolioActive ? 'text-black border-b-2 border-black' : 'text-black/60'}`}
-        >
-          Portfólio
-        </Link>
-        <Link
-          href="/sobre"
-          className={`py-1.5 transition-colors ${isAboutActive ? 'text-black border-b-2 border-black' : 'text-black/60'}`}
-        >
-          Sobre
-        </Link>
-        <Link
-          href="/cliente"
-          className={`py-1.5 transition-colors ${isClientActive ? 'text-black border-b-2 border-black' : 'text-black/60'}`}
-        >
-          Cliente
-        </Link>
-
-        {/* Botão Minimalista de Abertura da Gaveta Fullscreen (Categorias & Contato) */}
-        <button
-          onClick={() => setMobileOpen(true)}
-          className="flex items-center gap-2 bg-black text-white px-3.5 py-2 text-[10px] uppercase tracking-widest font-bold rounded-xs shadow-sm active:scale-95 transition-transform cursor-pointer"
-          aria-label="Abrir Menu de Categorias"
-        >
-          <span>Menu</span>
-          <div className="w-3.5 flex flex-col gap-1">
-            <span className="block h-[1.5px] w-full bg-white" />
-            <span className="block h-[1.5px] w-2.5 bg-white ml-auto" />
-          </div>
-        </button>
-      </div>
+      {/* MENU MOBILE */}
+      <button
+        onClick={() => setMobileOpen(true)}
+        className="md:hidden flex items-center gap-2.5 py-2 text-sm font-semibold cursor-pointer"
+        aria-label="Abrir menu"
+        aria-expanded={mobileOpen}
+      >
+        <span>Menu</span>
+        <span className="w-4 flex flex-col gap-1" aria-hidden="true">
+          <span className="block h-[1.5px] w-full bg-current" />
+          <span className="block h-[1.5px] w-full bg-current" />
+        </span>
+      </button>
 
       {/* GAVETA FULLSCREEN MOBILE (CURTAIN MENU) */}
       <AnimatePresence>
@@ -202,7 +191,7 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[120] bg-white/[0.98] backdrop-blur-xl flex flex-col justify-between p-8 overflow-y-auto md:hidden"
+            className="fixed inset-0 z-[120] bg-white text-black flex flex-col justify-between p-8 overflow-y-auto md:hidden"
           >
             {/* Topo da Gaveta */}
             <div className="flex items-center justify-between border-b border-neutral-100 pb-5">
@@ -317,6 +306,6 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </header>
   );
 }

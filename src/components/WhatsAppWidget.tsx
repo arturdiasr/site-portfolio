@@ -1,9 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export default function WhatsAppWidget() {
   const [showBubble, setShowBubble] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const isHome = usePathname() === "/";
+  // Na página inicial, só aparece depois da foto de abertura, que já tem o botão de orçamento
+  const hidden = isHome && !pastHero;
+
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.6);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const whatsappLink = "https://wa.me/5561991071783?text=Ol%C3%A1%2C%20Artur!%20Gostaria%20de%20conversar%20sobre%20o%20seu%20trabalho%20de%20fotografia.";
   
   useEffect(() => {
@@ -41,7 +54,9 @@ export default function WhatsAppWidget() {
       href={whatsappLink} 
       target="_blank" 
       rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 group flex items-end gap-2"
+      className={`fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 group flex items-end gap-2 transition-opacity duration-300 ${
+        hidden ? "opacity-0 invisible" : "opacity-100"
+      }`}
     >
       {/* Balão de Mensagem Limpo */}
       <div 

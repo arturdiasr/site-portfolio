@@ -32,13 +32,16 @@ export default function LatestWorksCarousel({ galleries }: { galleries: Gallery[
     return null; // Não mostra nada se não houver galerias
   }
 
+  // Com até 4 trabalhos, eles ocupam a largura toda e as setas não são necessárias
+  const fits = galleries.length <= 4;
+
   return (
-    <div className="w-full mt-24 mb-0">
-      <div className="relative mb-8 text-center">
-        <h2 className="text-3xl md:text-4xl font-extrabold tracking-widest uppercase">Últimos Trabalhos</h2>
+    <div className="bleed-grid mt-20 md:mt-28 mb-16">
+      <div className="relative mb-6 md:mb-8">
+        <h2 className="text-3xl md:text-4xl font-extrabold tracking-tighter">Últimos trabalhos</h2>
         
         {/* Setas de navegação desktop */}
-        <div className="hidden md:flex gap-4 absolute right-0 top-1/2 -translate-y-1/2">
+        <div className={`${fits ? "hidden" : "hidden md:flex"} gap-4 absolute right-0 top-1/2 -translate-y-1/2`}>
           <button 
             onClick={scrollLeft}
             className="p-3 border border-gray-200 hover:border-black hover:bg-black hover:text-white transition-all cursor-pointer group"
@@ -72,36 +75,24 @@ export default function LatestWorksCarousel({ galleries }: { galleries: Gallery[
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: index * 0.05 }}
-            className="flex flex-col flex-none w-[75vw] sm:w-[45vw] md:w-[30vw] lg:w-[18vw] snap-start group cursor-pointer"
+            className={`flex-none w-[75vw] sm:w-[45vw] snap-start group ${fits ? "md:flex-1 md:w-auto" : "md:w-[30vw] lg:w-[22vw]"}`}
           >
             <Link 
               href={`/galeria/${gallery._id}`}
-              data-cursor="VER"
-              className="flex flex-col h-full w-full"
+              className="block w-full"
             >
-            {/* Título flexível acima da foto */}
-            <div className="flex-grow flex items-end justify-center mb-3">
-              <h3 className="text-xs md:text-sm font-bold uppercase tracking-widest text-center group-hover:text-gray-500 transition-colors">
+              <div className="relative w-full aspect-[4/5] bg-gray-100 overflow-hidden">
+                <RotatingCardImage
+                  images={gallery.rotationImages?.length ? gallery.rotationImages : gallery.coverImageUrl ? [gallery.coverImageUrl] : []}
+                  alt={gallery.title}
+                  sizes="(max-width: 640px) 75vw, (max-width: 768px) 45vw, 33vw"
+                  indexOffset={index}
+                />
+              </div>
+              <h3 className="mt-4 text-base md:text-lg font-bold tracking-tight leading-snug text-balance">
                 {gallery.title}
               </h3>
-            </div>
-            
-            {/* Foto de capa com rotação suave */}
-            <div className="relative w-full aspect-[4/5] bg-gray-100 overflow-hidden shadow-sm hover:shadow-lg transition-shadow">
-              <RotatingCardImage
-                images={gallery.rotationImages && gallery.rotationImages.length > 0 ? gallery.rotationImages : (gallery.coverImageUrl ? [gallery.coverImageUrl] : [])}
-                alt={gallery.title}
-                sizes="(max-width: 640px) 75vw, (max-width: 768px) 45vw, 30vw"
-                indexOffset={index}
-              />
-            </div>
-            
-            {/* Data discreta abaixo da foto */}
-            {gallery.workDate && (
-              <p className="text-[10px] md:text-xs text-gray-400 text-center mt-3 uppercase tracking-wider">
-                {gallery.workDate}
-              </p>
-            )}
+              {gallery.workDate && <p className="mt-1 text-sm text-gray-500">{gallery.workDate}</p>}
             </Link>
           </motion.div>
         ))}

@@ -1,11 +1,34 @@
 import { client } from "@/sanity/lib/client";
-import { urlForImage } from "@/sanity/lib/image";
+import type { Metadata } from "next";
+import { imageRatio, shareImage, urlForImage } from "@/sanity/lib/image";
 import { Link } from "next-view-transitions";
-import HomeMasonry from "@/components/HomeMasonry";
+import JustifiedGrid, { tileSizes } from "@/components/JustifiedGrid";
+import PhotoCard from "@/components/PhotoCard";
+import SanityImage from "@/components/SanityImage";
 import LatestWorksCarousel from "@/components/LatestWorksCarousel";
 import TestimonialsSection from "@/components/TestimonialsSection";
 
 export const revalidate = 0;
+
+// Foto de abertura: a capa da categoria Shows, ou a da primeira categoria que tiver capa
+async function getHeroPhoto() {
+  return client.fetch(`coalesce(
+    *[_type == "category" && title == "Shows"][0]{"p": coalesce(images[isCover == true][0], coverImage)}.p,
+    *[_type == "category" && defined(coverImage)] | order(order asc, _createdAt asc)[0].coverImage
+  )`);
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const hero = await getHeroPhoto();
+  if (!hero) return {};
+  const title = "Artur Dias | Fotografia";
+  const description = "Portfólio de fotografia de eventos, arquitetura, música e ensaios em Brasília.";
+  const images = [shareImage(hero)];
+  return {
+    openGraph: { type: "website", locale: "pt_BR", siteName: "Artur Dias Fotografia", url: "/", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
 
 function extractUniqueRotationUrls(
   coverPhoto: any,
@@ -80,7 +103,10 @@ export default async function Portfolio() {
     );
 
     return {
-      ...cat,
+      _id: cat._id,
+      title: cat.title,
+      href: `/categoria/${cat._id}`,
+      ratio: imageRatio(cat.categoryCover, cat.categoryAspect),
       rotationImages
     };
   });
@@ -98,17 +124,18 @@ export default async function Portfolio() {
 
   // Cria um card de categoria "Vídeos" no final usando a capa do primeiro vídeo
   if (videos.length > 0) {
-    const videoCoverUrl = videos[0].videoCover ? urlForImage(videos[0].videoCover).url() : '';
     items.push({
       _id: 'videos',
-      _type: 'category',
       title: 'Vídeos',
-      categoryCover: videos[0].videoCover,
-      categoryAspect: videos[0].format === 'Horizontal (ex: YouTube/Cinema)' ? 1.5 : 0.8,
-      rotationImages: videoCoverUrl ? [videoCoverUrl] : [],
-      isMockVideoCategory: true
+      href: '/videos',
+      ratio: videos[0].format === 'Horizontal (ex: YouTube/Cinema)' ? 1.5 : 0.8,
+      rotationImages: videos[0].videoCover ? [urlForImage(videos[0].videoCover).url()] : []
     });
   }
+
+  const hero = await getHeroPhoto();
+  const ratios = items.map((item: any) => item.ratio);
+  const sizes = tileSizes(ratios);
 
   // Busca os 10 trabalhos mais recentes (sub-galerias)
   const latestQuery = `*[_type == "gallery"] | order(workDate desc, _createdAt desc)[0...10] {
@@ -158,20 +185,56 @@ export default async function Portfolio() {
 
   return (
     <div className="w-full">
-      {items.length === 0 ? (
-        <p className="text-center text-gray-500 py-20">Nenhum item encontrado. Crie categorias ou vídeos no Painel /studio.</p>
-      ) : (
-        <HomeMasonry items={items} />
-      )}
+      <section className="bleed relative h-[100svh] min-h-[560px] overflow-hidden bg-black text-white">
+        {hero && (
+          <SanityImage
+            src={urlForImage(hero).width(2560).url()}
+            alt="Fotografia de show por Artur Dias"
+            fill
+            preload
+            sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
+            className="object-cover object-[center_30%]"
+          />
+        )}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),transparent_22%,transparent_50%,rgba(0,0,0,.85))]" />
+        <div className="absolute inset-x-6 md:inset-x-6 xl:inset-x-10 bottom-8 md:bottom-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter leading-[1.08] text-balance">
+            Shows, arquitetura e pessoas.
+            <br />
+            Brasília e todo o Brasil.
+          </h1>
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0 text-sm font-bold text-center">
+            <a href="#portfolio" className="bg-white text-black px-7 py-4 hover:bg-neutral-200 transition-colors">
+              Ver portfólio
+            </a>
+            <a
+              href="https://wa.me/5561991071783?text=Ol%C3%A1%2C%20Artur!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20de%20fotografia."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border border-white/60 px-7 py-4 hover:bg-white hover:text-black transition-colors"
+            >
+              Pedir orçamento
+            </a>
+          </div>
+        </div>
+      </section>
 
-      {/* Sessão de Últimos Trabalhos (Carrossel) */}
-      <div className="relative">
-        {/* Gradiente do papel para o branco (começa acima do carrossel) */}
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[100vw] h-32 bg-gradient-to-b from-white/0 to-white -z-10 pointer-events-none" />
-        
-        {/* Fundo branco sólido que acompanha apenas a altura da sessão */}
-        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[100vw] bg-white -z-10 pointer-events-none" />
+      <div id="portfolio" className="pt-4 md:pt-6">
+        <JustifiedGrid ratios={ratios}>
+          {items.map((item: any, i: number) => (
+            <PhotoCard
+              key={item._id}
+              href={item.href}
+              title={item.title}
+              images={item.rotationImages}
+              sizes={sizes[i]}
+              indexOffset={i}
+            />
+          ))}
+        </JustifiedGrid>
+      </div>
 
+      <div>
         <LatestWorksCarousel galleries={formattedLatestGalleries} />
 
         <TestimonialsSection testimonials={testimonials} />

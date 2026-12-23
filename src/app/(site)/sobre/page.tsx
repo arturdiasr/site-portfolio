@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "Sobre e Contato",
+  description: "Conheça Artur Dias, fotógrafo profissional em Brasília desde 2013, e peça um orçamento.",
+};
 
 export default function SobrePage() {
   return (
@@ -22,7 +28,7 @@ export default function SobrePage() {
         </div>
 
         {/* Texto e Contato */}
-        <div className="prose prose-lg text-gray-700 leading-relaxed space-y-6 mx-auto md:mx-0 text-justify md:text-left max-w-lg">
+        <div className="prose prose-lg text-gray-700 leading-relaxed space-y-6 mx-auto md:mx-0 max-w-lg">
           <p>
             Nascido em 1993 em Unaí-MG, moro em Brasília desde os 3 anos de idade. Formado em Comunicação Social - Publicidade e Propaganda pela Universidade de Brasília e fotógrafo profissional desde 2013.
           </p>
@@ -40,7 +46,7 @@ export default function SobrePage() {
           </p>
 
           {/* Seção de Contato incorporada */}
-          <div className="mt-12 pt-8 border-t border-gray-200">
+          <div id="contato" className="mt-12 pt-8 border-t border-gray-200">
             <h2 className="text-2xl font-bold uppercase tracking-widest text-black mb-6">Orçamentos e Contato</h2>
             <div className="space-y-4 text-base text-gray-800">
               <p className="flex items-center gap-3">
