@@ -21,7 +21,9 @@ interface Project {
 
 export default function LightboxGallery({ images, projects = [] }: { images: LightboxImage[]; projects?: Project[] }) {
   const ratios = [...projects, ...images].map((item) => item.aspectRatio);
-  const sizes = tileSizes(ratios);
+  // No celular cada projeto ocupa a largura toda, para o nome caber sem cobrir a foto
+  const mobileRatios = [...projects.map(() => 1), ...images.map((img) => img.aspectRatio)];
+  const sizes = tileSizes(ratios, mobileRatios);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
 
@@ -78,7 +80,7 @@ export default function LightboxGallery({ images, projects = [] }: { images: Lig
 
   return (
     <>
-      <JustifiedGrid ratios={ratios}>
+      <JustifiedGrid ratios={ratios} mobileRatios={mobileRatios}>
         {[
           ...projects.map((project, i) => (
             <PhotoCard

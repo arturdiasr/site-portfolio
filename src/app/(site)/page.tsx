@@ -133,7 +133,15 @@ export default async function Portfolio() {
     });
   }
 
+  // A foto de abertura não se repete logo abaixo: no card da categoria ela vai para o fim da rotação
   const hero = await getHeroPhoto();
+  for (const item of hero ? items : []) {
+    const [first, second, ...rest] = item.rotationImages;
+    if (!second || !first.includes(urlForImage(hero).url().split('?')[0])) continue;
+    item.rotationImages = [second, ...rest, first];
+    const size = second.match(/-(\d+)x(\d+)\./);
+    if (size) item.ratio = Number(size[1]) / Number(size[2]);
+  }
   const ratios = items.map((item: any) => item.ratio);
   const sizes = tileSizes(ratios);
 
@@ -198,7 +206,7 @@ export default async function Portfolio() {
         )}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),transparent_22%,transparent_50%,rgba(0,0,0,.85))]" />
         <div className="absolute inset-x-6 md:inset-x-6 xl:inset-x-10 bottom-8 md:bottom-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tighter leading-[1.08] text-balance">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tighter leading-[1.08] text-balance">
             Shows, arquitetura e pessoas.
             <br />
             Brasília e todo o Brasil.
