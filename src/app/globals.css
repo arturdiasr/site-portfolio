@@ -37,8 +37,8 @@ body {
   flex-wrap: wrap;
   gap: var(--gap);
 }
-.justified > * { position: relative; width: var(--m); aspect-ratio: var(--mr); }
+.justified > * { position: relative; width: var(--m); }
 @media (min-width: 768px) {
   .justified { --gap: 0.75rem; }
-  .justified > * { width: var(--d); aspect-ratio: var(--dr); }
+  .justified > * { width: var(--d); }
 }

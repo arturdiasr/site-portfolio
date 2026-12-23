@@ -40,7 +40,7 @@ export default async function VideosPage() {
         <div className={videos.length === 1 ? "max-w-5xl mx-auto" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"}>
           {videos.map((video: any) => {
             const isLandscape = video.format === 'Horizontal (ex: YouTube/Cinema)';
-            const aspectClass = isLandscape ? "aspect-[3/2]" : "aspect-[4/5]";
+            const aspectClass = isLandscape ? "aspect-video" : "aspect-[4/5]";
             
             return (
               <div className="w-full" key={video._id}>

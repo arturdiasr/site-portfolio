@@ -7,9 +7,9 @@ const MOBILE_ROW = 1.5;
 const width = ({ fraction, perRow }: Tile) =>
   `calc((100% - ${perRow - 1} * var(--gap)) * ${fraction.toFixed(5)} - 0.1px)`;
 
-export function tileSizes(ratios: number[], mobileRatios = ratios) {
+export function tileSizes(ratios: number[], solo?: boolean[]) {
   const desktop = justify(ratios, DESKTOP_ROW);
-  const mobile = justify(mobileRatios, MOBILE_ROW);
+  const mobile = justify(ratios, MOBILE_ROW, solo);
   return ratios.map(
     (_, i) =>
       `(max-width: 767px) ${Math.ceil(mobile[i].fraction * 100)}vw, ${Math.ceil(desktop[i].fraction * 100)}vw`
@@ -18,13 +18,13 @@ export function tileSizes(ratios: number[], mobileRatios = ratios) {
 
 interface JustifiedGridProps {
   ratios: number[];
-  mobileRatios?: number[];
+  solo?: boolean[]; // no celular, ocupam a largura toda
   children: ReactNode;
 }
 
-export default function JustifiedGrid({ ratios, mobileRatios = ratios, children }: JustifiedGridProps) {
+export default function JustifiedGrid({ ratios, solo, children }: JustifiedGridProps) {
   const desktop = justify(ratios, DESKTOP_ROW);
-  const mobile = justify(mobileRatios, MOBILE_ROW);
+  const mobile = justify(ratios, MOBILE_ROW, solo);
 
   return (
     <div className="justified bleed-grid">
@@ -35,8 +35,7 @@ export default function JustifiedGrid({ ratios, mobileRatios = ratios, children 
             {
               '--m': width(mobile[i]),
               '--d': width(desktop[i]),
-              '--mr': mobileRatios[i],
-              '--dr': ratios[i],
+              aspectRatio: ratios[i],
             } as CSSProperties
           }
         >
