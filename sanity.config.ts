@@ -4,6 +4,9 @@ import {media} from 'sanity-plugin-media'
 import {schema} from './src/sanity/schemaTypes'
 import {MovePhotosTool} from './src/sanity/tools/MovePhotosTool'
 import {QuickAlbumManagerTool} from './src/sanity/tools/QuickAlbumManagerTool'
+import {ProtectDataTool} from './src/sanity/tools/ProtectDataTool'
+import {withPrivatePublish} from './src/sanity/components/PrivatePublishAction'
+import {PRIVATE_TYPES} from './src/sanity/privacy'
 
 export default defineConfig({
   basePath: '/studio',
@@ -41,6 +44,12 @@ export default defineConfig({
   schema: {
     types: schema.types,
   },
+  document: {
+    actions: (prev, {schemaType}) =>
+      PRIVATE_TYPES.includes(schemaType)
+        ? prev.map((action) => (action.action === 'publish' ? withPrivatePublish(action) : action))
+        : prev,
+  },
   tools: [
     {
       name: 'move-photos',
@@ -51,6 +60,11 @@ export default defineConfig({
       name: 'quick-delete-albums',
       title: 'Excluir Álbuns',
       component: QuickAlbumManagerTool,
+    },
+    {
+      name: 'protect-data',
+      title: 'Proteger Dados',
+      component: ProtectDataTool,
     },
   ]
 })

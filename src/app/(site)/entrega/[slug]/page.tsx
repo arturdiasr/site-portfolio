@@ -1,4 +1,4 @@
-import { client } from "@/sanity/lib/client";
+import { getServerClient } from "@/lib/server/sanity";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function DeliveryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  const delivery = await client.fetch(
+  const delivery = await getServerClient().fetch(
     `*[_type == "delivery" && slug.current == $slug][0]{ title, externalUrl }`,
     { slug }
   );

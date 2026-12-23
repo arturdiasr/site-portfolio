@@ -27,5 +27,5 @@ Este plugin (`ArturDiasPortfolio.lrplugin`) permite selecionar fotos já editada
    - **Nome da Nova Galeria:** Digite o título do trabalho (ex: `Show Natiruts em Brasília`).
    - **Data do Trabalho:** Vem preenchida automaticamente com a data de hoje (`YYYY-MM-DD`) para que o álbum apareça imediatamente no topo do carrossel **"Últimos Trabalhos"** na Home.
    - **Capa e Destaques:** A 1ª foto exportada é definida automaticamente como **Capa do Álbum** e as primeiras 5 fotos são marcadas como **Favoritas** para girar automaticamente no card da página inicial.
-   - **Chave de API / Senha:** Por padrão já vem configurada como `artur-lr-2026` (você também pode usar sua senha mestre de admin `adminartur` ou alterá-la no Sanity em *Configurações & Senha Admin*).
+   - **Chave de API / Senha:** Digite a chave definida na variável `LIGHTROOM_API_KEY` da Vercel (ou no Sanity, em *Configurações & Senha Admin*). Não há chave padrão.
 5. Clique em **Exportar**! O Lightroom irá renderizar as fotos com todas as suas edições e enviá-las diretamente para o site em produção.

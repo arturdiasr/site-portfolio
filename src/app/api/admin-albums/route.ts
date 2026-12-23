@@ -1,45 +1,15 @@
 import { NextResponse } from 'next/server';
-import { client } from '@/sanity/lib/client';
+import { getServerClient } from '@/lib/server/sanity';
+import { endAdminSession, hasAdminSession } from '@/lib/server/access';
 
-async function getMasterPassword(): Promise<string> {
+/** Lista de álbuns do modo admin. A senha é conferida em /api/client-access. */
+export async function GET() {
   try {
-    const cfg = await client.fetch<{ adminMasterPassword?: string } | null>(
-      `*[_type == "siteConfig"][0]{ adminMasterPassword }`
-    );
-    if (cfg?.adminMasterPassword && cfg.adminMasterPassword.trim().length > 0) {
-      return cfg.adminMasterPassword.trim();
-    }
-  } catch {
-    // ignore fetch error and use fallback
-  }
-  return (
-    process.env.ADMIN_MASTER_PASSWORD ||
-    process.env.NEXT_PUBLIC_ADMIN_MASTER_PASSWORD ||
-    'adminartur'
-  );
-}
-
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const { password, action = 'list' } = body;
-
-    if (!password) {
-      return NextResponse.json({ isAdmin: false, error: 'Senha obrigatória' }, { status: 400 });
-    }
-
-    const masterPassword = await getMasterPassword();
-    const isAdmin = String(password).trim() === masterPassword;
-
-    if (!isAdmin) {
+    if (!(await hasAdminSession())) {
       return NextResponse.json({ isAdmin: false }, { status: 401 });
     }
 
-    if (action === 'verify') {
-      return NextResponse.json({ isAdmin: true });
-    }
-
-    const albums = await client.fetch(
+    const albums = await getServerClient().fetch(
       `*[_type == "clientAlbum"] | order(_createdAt desc) {
         _id,
         title,
@@ -56,4 +26,9 @@ export async function POST(req: Request) {
     console.error('Erro em /api/admin-albums:', error);
     return NextResponse.json({ isAdmin: false, error: 'Erro interno' }, { status: 500 });
   }
+}
+
+export async function DELETE() {
+  await endAdminSession();
+  return NextResponse.json({ ok: true });
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from 'next-sanity';
 import { client as readClient } from '@/sanity/lib/client';
+import { isLightroomKey } from '@/lib/server/access';
 
 function getWriteClient() {
   const token =
@@ -31,28 +32,7 @@ async function isAuthorized(req: Request): Promise<boolean> {
 
   if (!providedKey) return false;
 
-  const fallbackKeys = new Set<string>([
-    process.env.LIGHTROOM_API_KEY || 'artur-lr-2026',
-    process.env.ADMIN_MASTER_PASSWORD || 'adminartur',
-    'artur-lr-2026',
-    'adminartur',
-  ]);
-
-  if (fallbackKeys.has(providedKey)) return true;
-
-  try {
-    const cfg = await readClient.fetch<{
-      lightroomApiKey?: string;
-      adminMasterPassword?: string;
-    } | null>(`*[_type == "siteConfig"][0]{ lightroomApiKey, adminMasterPassword }`);
-
-    if (cfg?.lightroomApiKey && providedKey === cfg.lightroomApiKey.trim()) return true;
-    if (cfg?.adminMasterPassword && providedKey === cfg.adminMasterPassword.trim()) return true;
-  } catch {
-    // ignore fetch error
-  }
-
-  return false;
+  return isLightroomKey(providedKey);
 }
 
 function safeDecode(val?: string | null): string {

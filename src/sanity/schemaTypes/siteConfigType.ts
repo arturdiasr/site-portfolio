@@ -8,16 +8,14 @@ export const siteConfigType = defineType({
     defineField({
       name: 'adminMasterPassword',
       title: 'Senha Mestre de Admin (Modo Fantasma / Área do Cliente)',
-      description: 'Use esta senha em /cliente ou em qualquer álbum para visualizar como visitante sem exigir e-mail, sem registrar acesso e sem criar lista de seleção no portfólio. Padrão caso vazio: adminartur',
+      description: 'Use esta senha em /cliente ou em qualquer álbum para visualizar como visitante sem exigir e-mail, sem registrar acesso e sem criar lista de seleção no portfólio. Se ficar vazio, vale a variável ADMIN_MASTER_PASSWORD da Vercel.',
       type: 'string',
-      initialValue: 'adminartur',
     }),
     defineField({
       name: 'lightroomApiKey',
       title: 'Chave do Plugin Lightroom (API Key)',
-      description: 'Chave secreta para autorizar a exportação direta do Adobe Lightroom Classic para o portfólio. Padrão caso vazio: artur-lr-2026',
+      description: 'Chave secreta para autorizar a exportação direta do Adobe Lightroom Classic para o portfólio. Se ficar vazio, vale a variável LIGHTROOM_API_KEY da Vercel.',
       type: 'string',
-      initialValue: 'artur-lr-2026',
     }),
     defineField({
       name: 'instagramUrl',

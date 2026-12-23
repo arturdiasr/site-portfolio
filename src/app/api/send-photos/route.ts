@@ -1,11 +1,21 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-import { createClient } from 'next-sanity';
 import { escapeHtml, normalizePhotoComments, stripExt } from '@/lib/photoComments';
+import { getAlbumAccess, getAlbumSession } from '@/lib/server/access';
+import { saveSelection } from '@/lib/server/selections';
 
 export async function POST(req: Request) {
   try {
-    const { albumTitle, albumSlug, clientEmail, clientName, selectedFiles, photoComments } = await req.json();
+    const { albumSlug, selectedFiles, photoComments } = await req.json();
+    const album = albumSlug ? await getAlbumAccess(String(albumSlug)) : null;
+    const session = album ? await getAlbumSession(album) : null;
+
+    if (!album || !session) {
+      return NextResponse.json({ error: 'Acesso não autorizado.' }, { status: 401 });
+    }
+
+    const albumTitle = album.title;
+    const emailIdentifier = session.email;
 
     if (!selectedFiles || selectedFiles.length === 0) {
       return NextResponse.json({ error: 'Nenhuma foto selecionada.' }, { status: 400 });
@@ -16,45 +26,18 @@ export async function POST(req: Request) {
     );
     const normalizedComments = normalizePhotoComments(photoComments);
 
-    const emailIdentifier = clientEmail ? String(clientEmail).trim() : (clientName ? String(clientName).trim() : '');
-
-    // 1. Atualiza o status da seleção no Sanity caso o token esteja disponível
-    const token =
-      process.env.SANITY_API_WRITE_TOKEN ||
-      process.env.SANITY_TOKEN ||
-      process.env.SANITY_API_TOKEN;
-
-    if (token && albumSlug) {
-      try {
-        const writeClient = createClient({
-          projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '0rdhamr8',
-          dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
-          apiVersion: '2024-01-01',
-          useCdn: false,
-          token,
-        });
-
-        const safeSlug = String(albumSlug).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-        const emailKey = emailIdentifier ? emailIdentifier.toLowerCase().replace(/[^a-z0-9_-]/g, '_') : 'cliente_direto';
-        const docId = `selection_${safeSlug}_${emailKey}`;
-        const now = new Date().toISOString();
-
-        await writeClient.createOrReplace({
-          _id: docId,
-          _type: 'clientSelection',
-          albumSlug: String(albumSlug),
-          albumTitle: String(albumTitle || albumSlug),
-          clientEmail: emailIdentifier,
-          selectedFiles: cleanSelectedFiles,
-          photoComments: normalizedComments,
-          photoCount: cleanSelectedFiles.length,
-          status: 'submitted',
-          submittedAt: now,
-          lastActivityAt: now,
-        });
-      } catch (err) {
-        console.error('Erro ao atualizar seleção no Sanity via send-photos:', err);
-      }
+    // 1. Atualiza o status da seleção no Sanity (o e-mail segue mesmo se isso falhar)
+    try {
+      await saveSelection({
+        albumSlug: album.slug,
+        albumTitle,
+        email: emailIdentifier,
+        selectedFiles,
+        photoComments,
+        submitted: true,
+      });
+    } catch (err) {
+      console.error('Erro ao atualizar seleção no Sanity via send-photos:', err);
     }
 
     // 2. Envio de e-mail de notificação

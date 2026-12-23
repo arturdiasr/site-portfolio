@@ -1,9 +1,12 @@
-import { client } from "@/sanity/lib/client";
+import type { Metadata } from "next";
+import { getServerClient } from "@/lib/server/sanity";
+import { albumRequiresEmail, getAlbumSession, hasAdminSession } from "@/lib/server/access";
 import { notFound } from "next/navigation";
 import ClientGalleryApp from "@/components/ClientGalleryApp";
 import Link from "next/link";
 
 export const revalidate = 0;
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function ClientAlbumPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -29,16 +32,24 @@ export default async function ClientAlbumPage({ params }: { params: Promise<{ sl
     }
   }`;
 
-  const rawAlbum = await client.fetch(query, { slug });
+  const rawAlbum = await getServerClient().fetch(query, { slug });
 
   if (!rawAlbum) notFound();
 
+  const isAdmin = await hasAdminSession();
+  const session = isAdmin ? null : await getAlbumSession(rawAlbum);
+  const access = isAdmin ? "admin" : session ? "client" : "locked";
+
+  // A senha nunca vai para o navegador, e as fotos só vão depois do acesso liberado
   const album = {
-    ...rawAlbum,
-    images: [
-      ...(rawAlbum.images || []),
-      ...(rawAlbum.videos || []),
-    ].filter((item: any) => Boolean(item?.url)),
+    title: rawAlbum.title,
+    slug: rawAlbum.slug,
+    requireEmail: albumRequiresEmail(rawAlbum),
+    coverImage: rawAlbum.coverImage,
+    images:
+      access === "locked"
+        ? []
+        : [...(rawAlbum.images || []), ...(rawAlbum.videos || [])].filter((item: any) => Boolean(item?.url)),
   };
 
   return (
@@ -52,7 +63,7 @@ export default async function ClientAlbumPage({ params }: { params: Promise<{ sl
       </div>
 
       {/* O componente Client lida com a Senha e com a Seleção */}
-      <ClientGalleryApp album={album} />
+      <ClientGalleryApp key={access} album={album} access={access} clientEmail={session?.email || ""} />
     </div>
   );
 }

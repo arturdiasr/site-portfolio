@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { urlForImage } from "@/sanity/lib/image";
 import { stripExt } from "@/lib/photoComments";
@@ -16,8 +17,7 @@ type ClientAlbumItem = {
 type ClientAlbumData = {
   title: string;
   slug: string;
-  password: string;
-  requireEmail?: boolean;
+  requireEmail: boolean;
   coverImage: any;
   images: ClientAlbumItem[];
 };
@@ -32,16 +32,21 @@ const isVideoItem = (item?: ClientAlbumItem) => {
   );
 };
 
-export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) {
-  // Não aplica exigência de e-mail para a galeria que já existia nem quando desativado
-  const isLegacyGallery = album.slug === 'paula-carvalho-sqn-304';
-  const requireEmail = !isLegacyGallery && album.requireEmail !== false;
+type ClientGalleryProps = {
+  album: ClientAlbumData;
+  /** Decidido no servidor: 'locked' chega sem fotos, 'admin' é o Modo Fantasma */
+  access: 'locked' | 'client' | 'admin';
+  clientEmail: string;
+};
 
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isAdminGhost, setIsAdminGhost] = useState(false);
+export default function ClientGalleryApp({ album, access, clientEmail }: ClientGalleryProps) {
+  const router = useRouter();
+  const requireEmail = album.requireEmail;
+  const isAuthenticated = access !== 'locked';
+  const isAdminGhost = access === 'admin';
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [emailInput, setEmailInput] = useState('');
-  const [clientEmail, setClientEmail] = useState('');
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -197,77 +202,17 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
   // Usamos localStorage para manter o estado (exceto em Modo Admin Fantasma, que não grava rastros)
   useEffect(() => {
     setIsClient(true);
+    if (isAdminGhost) return;
 
-    // 1. Verifica se há sessão de Admin Fantasma ativa na aba ou via query ?ghost=1
-    const urlParams = new URLSearchParams(window.location.search);
-    const hasGhostQuery = urlParams.get('ghost') === '1';
-    const hasGhostSession = sessionStorage.getItem('artur_admin_ghost') === 'true';
-
-    if (hasGhostQuery || hasGhostSession) {
-      sessionStorage.setItem('artur_admin_ghost', 'true');
-      setIsAdminGhost(true);
-      setIsAuthenticated(true);
+    if (!isAuthenticated) {
+      // Senha já conferida em /cliente: falta só o e-mail
+      const pending = sessionStorage.getItem(`pending_pwd_${album.slug}`);
+      if (pending) {
+        sessionStorage.removeItem(`pending_pwd_${album.slug}`);
+        setPasswordInput(pending);
+      }
+      setEmailInput(localStorage.getItem(`client_email_${album.slug}`) || '');
       return;
-    }
-
-    // 2. Verifica se já estava logado antes como cliente normal
-    const authStatus = localStorage.getItem(`auth_${album.slug}`);
-    const savedEmail = localStorage.getItem(`client_email_${album.slug}`) || '';
-
-    if (authStatus === 'true') {
-      if (requireEmail && !savedEmail) {
-        setIsAuthenticated(false);
-      } else {
-        setIsAuthenticated(true);
-        setClientEmail(savedEmail);
-      }
-    } else {
-      const tempPwd = localStorage.getItem(`temp_pwd_${album.slug}`);
-      if (tempPwd) {
-        localStorage.removeItem(`temp_pwd_${album.slug}`);
-        // Verifica primeiro se a senha vinda do /cliente é a Senha Mestre de Admin
-        fetch('/api/admin-albums', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: tempPwd, action: 'verify' }),
-        })
-          .then((r) => r.json())
-          .then((data) => {
-            if (data?.isAdmin) {
-              sessionStorage.setItem('artur_admin_ghost', 'true');
-              sessionStorage.setItem('artur_admin_ghost_pwd', tempPwd);
-              setIsAdminGhost(true);
-              setIsAuthenticated(true);
-              return;
-            }
-            if (tempPwd === album.password) {
-              if (!requireEmail) {
-                setIsAuthenticated(true);
-                localStorage.setItem(`auth_${album.slug}`, 'true');
-              } else {
-                setPasswordInput(tempPwd);
-              }
-            } else {
-              setPasswordInput(tempPwd);
-              setError(true);
-              setErrorMessage('Senha Incorreta');
-            }
-          })
-          .catch(() => {
-            if (tempPwd === album.password) {
-              if (!requireEmail) {
-                setIsAuthenticated(true);
-                localStorage.setItem(`auth_${album.slug}`, 'true');
-              } else {
-                setPasswordInput(tempPwd);
-              }
-            } else {
-              setPasswordInput(tempPwd);
-              setError(true);
-              setErrorMessage('Senha Incorreta');
-            }
-          });
-      }
     }
 
     const savedSelections = localStorage.getItem(`selections_${album.slug}`);
@@ -298,20 +243,20 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
         }
       } catch (e) {}
     }
-  }, [album.slug, album.password, requireEmail]);
+  }, [album.slug, isAuthenticated, isAdminGhost]);
 
   // Salva seleções e comentários ao alterar no localStorage (somente para cliente real, NUNCA em modo Admin Fantasma)
   useEffect(() => {
-    if (isClient && !isAdminGhost) {
+    if (isClient && isAuthenticated && !isAdminGhost) {
       localStorage.setItem(`selections_${album.slug}`, JSON.stringify(selectedFiles));
     }
-  }, [selectedFiles, album.slug, isClient, isAdminGhost]);
+  }, [selectedFiles, album.slug, isClient, isAuthenticated, isAdminGhost]);
 
   useEffect(() => {
-    if (isClient && !isAdminGhost) {
+    if (isClient && isAuthenticated && !isAdminGhost) {
       localStorage.setItem(`comments_${album.slug}`, JSON.stringify(photoComments));
     }
-  }, [photoComments, album.slug, isClient, isAdminGhost]);
+  }, [photoComments, album.slug, isClient, isAuthenticated, isAdminGhost]);
 
   // Sincroniza seleções e comentários em tempo real com o Sanity para monitoramento no Studio (desativado em modo Admin Fantasma)
   useEffect(() => {
@@ -325,8 +270,6 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
         },
         body: JSON.stringify({
           albumSlug: album.slug,
-          albumTitle: album.title,
-          clientEmail: clientEmail || (requireEmail ? '' : 'cliente-direto'),
           selectedFiles: selectedFiles,
           photoComments: photoComments,
           status: 'in_progress',
@@ -337,7 +280,7 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [selectedFiles, photoComments, album.slug, album.title, clientEmail, isClient, isAuthenticated, requireEmail, isAdminGhost]);
+  }, [selectedFiles, photoComments, album.slug, isClient, isAuthenticated, isAdminGhost]);
 
   // Keyboard events for Lightbox
   useEffect(() => {
@@ -386,50 +329,41 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // 1. Verifica se a senha digitada é a Senha Mestre de Admin (Modo Fantasma sem rastro e sem exigir e-mail)
-    try {
-      const res = await fetch('/api/admin-albums', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passwordInput, action: 'verify' }),
-      });
-      const data = await res.json();
-      if (data?.isAdmin) {
-        sessionStorage.setItem('artur_admin_ghost', 'true');
-        sessionStorage.setItem('artur_admin_ghost_pwd', passwordInput);
-        setIsAdminGhost(true);
-        setIsAuthenticated(true);
-        setError(false);
-        setErrorMessage('');
-        return;
-      }
-    } catch {
-      // continua verificação normal do cliente
-    }
-
-    if (passwordInput !== album.password) {
-      setError(true);
-      setErrorMessage('Senha Incorreta');
-      return;
-    }
-
-    if (requireEmail) {
-      const trimmedEmail = emailInput.trim().toLowerCase();
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
-        setError(true);
-        setErrorMessage('Por favor, digite um e-mail válido');
-        return;
-      }
-      localStorage.setItem(`client_email_${album.slug}`, trimmedEmail);
-      setClientEmail(trimmedEmail);
-    }
-
-    setIsAuthenticated(true);
-    localStorage.setItem(`auth_${album.slug}`, 'true');
+    setIsLoggingIn(true);
     setError(false);
     setErrorMessage('');
+
+    try {
+      const email = emailInput.trim().toLowerCase();
+      const res = await fetch('/api/client-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: album.slug, password: passwordInput, email }),
+      });
+      const data = await res.json();
+
+      if (data?.ok) {
+        if (data.mode === 'client' && email) {
+          localStorage.setItem(`client_email_${album.slug}`, email);
+        }
+        // O servidor reenvia a página já com as fotos
+        router.refresh();
+        return;
+      }
+
+      setError(true);
+      setErrorMessage(
+        data?.reason === 'email'
+          ? 'Por favor, digite um e-mail válido'
+          : data?.reason === 'password'
+            ? 'Senha Incorreta'
+            : 'Erro ao verificar. Tente novamente.'
+      );
+    } catch {
+      setError(true);
+      setErrorMessage('Erro de rede. Tente novamente.');
+    }
+    setIsLoggingIn(false);
   };
 
   const toggleSelection = (rawFilename: string) => {
@@ -488,9 +422,7 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          albumTitle: album.title,
           albumSlug: album.slug,
-          clientEmail: clientEmail,
           selectedFiles: selectedFiles,
           photoComments: photoComments
         })
@@ -504,8 +436,6 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             albumSlug: album.slug,
-            albumTitle: album.title,
-            clientEmail: clientEmail || (requireEmail ? '' : 'cliente-direto'),
             selectedFiles: selectedFiles,
             photoComments: photoComments,
             status: 'submitted',
@@ -573,9 +503,10 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
             )}
             <button
               type="submit"
+              disabled={isLoggingIn}
               className="w-full bg-black text-white p-4 text-xs font-bold uppercase tracking-[0.22em] hover:bg-neutral-800 transition-colors cursor-pointer mt-1"
             >
-              Acessar Galeria
+              {isLoggingIn ? 'Verificando...' : 'Acessar Galeria'}
             </button>
           </form>
         </div>
@@ -608,12 +539,7 @@ export default function ClientGalleryApp({ album }: { album: ClientAlbumData }) 
             <button
               type="button"
               onClick={() => {
-                sessionStorage.removeItem('artur_admin_ghost');
-                sessionStorage.removeItem('artur_admin_ghost_pwd');
-                setIsAdminGhost(false);
-                setIsAuthenticated(false);
-                setSelectedFiles([]);
-                setPhotoComments({});
+                fetch('/api/admin-albums', { method: 'DELETE' }).finally(() => router.refresh());
               }}
               className="text-[11px] uppercase tracking-widest font-bold border border-white/20 hover:border-white px-3 py-1.5 transition-colors cursor-pointer"
             >

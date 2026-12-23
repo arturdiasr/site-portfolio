@@ -31,7 +31,7 @@ end
 -- Campos salvos nos presets de exportação do Lightroom
 ExportServiceProvider.exportPresetFields = {
   { key = 'siteUrl', default = 'https://www.arturdiasfotografia.com.br' },
-  { key = 'apiKey', default = 'artur-lr-2026' },
+  { key = 'apiKey', default = '' },
   { key = 'destinationMode', default = 'new_gallery' }, -- 'new_gallery' ou 'existing_gallery'
   { key = 'categoryId', default = '' },
   { key = 'existingGalleryId', default = '' },
@@ -308,7 +308,7 @@ function ExportServiceProvider.processRenderedPhotos(functionContext, exportCont
   local baseUrl = trim(exportParams.siteUrl or 'https://www.arturdiasfotografia.com.br')
   baseUrl = string.gsub(baseUrl, '/+$', '')
   local endpoint = baseUrl .. '/api/lightroom'
-  local apiKey = trim(exportParams.apiKey or 'artur-lr-2026')
+  local apiKey = trim(exportParams.apiKey or '')
   local mode = exportParams.destinationMode or 'new_gallery'
 
   local targetGalleryId = ''

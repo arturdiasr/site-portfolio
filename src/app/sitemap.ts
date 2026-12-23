@@ -45,14 +45,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  // Clientes
-  const clientes = await client.fetch(`*[_type == "clientAlbum"]{ "slug": slug.current, _updatedAt }`);
-  const clientePages: MetadataRoute.Sitemap = clientes.map((cli: any) => ({
-    url: `${baseUrl}/cliente/${cli.slug}`,
-    lastModified: new Date(cli._updatedAt),
-    changeFrequency: 'weekly',
-    priority: 0.6,
-  }));
-
-  return [...staticPages, ...categoryPages, ...galleryPages, ...clientePages];
+  // Álbuns de clientes ficam fora do sitemap de propósito: são privados
+  return [...staticPages, ...categoryPages, ...galleryPages];
 }

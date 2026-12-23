@@ -18,6 +18,7 @@ export default function ClientHubPage() {
   const [slug, setSlug] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [adminMode, setAdminMode] = useState(false);
   const [adminAlbums, setAdminAlbums] = useState<AdminAlbumSummary[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -32,24 +33,17 @@ export default function ClientHubPage() {
       .replace(/[^a-z0-9_-]+/g, '-')
       .replace(/^-+|-+$/g, '');
 
-  // Se o admin já estiver com sessão fantasma ativa na aba atual, carrega a lista
+  const loadAdminAlbums = async () => {
+    const res = await fetch('/api/admin-albums');
+    const data = await res.json();
+    if (!data?.isAdmin) return;
+    setAdminMode(true);
+    setAdminAlbums(data.albums || []);
+  };
+
+  // Se a sessão de admin ainda estiver ativa, carrega a lista
   useEffect(() => {
-    const savedAdminPwd = sessionStorage.getItem('artur_admin_ghost_pwd');
-    if (savedAdminPwd) {
-      fetch('/api/admin-albums', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: savedAdminPwd, action: 'list' }),
-      })
-        .then((r) => r.json())
-        .then((data) => {
-          if (data?.isAdmin) {
-            setAdminMode(true);
-            setAdminAlbums(data.albums || []);
-          }
-        })
-        .catch(() => {});
-    }
+    loadAdminAlbums().catch(() => {});
   }, []);
 
   const handleAccess = async (e: React.FormEvent) => {
@@ -57,51 +51,44 @@ export default function ClientHubPage() {
     if (!password) return;
 
     const formattedSlug = formatSlug(slug);
-    const isGenericAdminKeyword =
-      !formattedSlug ||
-      formattedSlug === 'admin' ||
-      formattedSlug === 'todos' ||
-      formattedSlug === 'painel';
+    const isGenericAdminKeyword = ['', 'admin', 'todos', 'painel'].includes(formattedSlug);
 
     setLoading(true);
+    setErrorMessage('');
     try {
-      const res = await fetch('/api/admin-albums', {
+      const res = await fetch('/api/client-access', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password, action: 'list' }),
+        body: JSON.stringify({ slug: formattedSlug, password }),
       });
       const data = await res.json();
 
-      if (data?.isAdmin) {
-        sessionStorage.setItem('artur_admin_ghost', 'true');
-        sessionStorage.setItem('artur_admin_ghost_pwd', password);
-
-        if (!isGenericAdminKeyword) {
-          // Se digitou o nome de uma galeria específica + senha de admin, vai direto para ela em modo fantasma
-          router.push(`/cliente/${formattedSlug}`);
-          return;
-        }
-
-        // Caso tenha deixado o nome em branco ou digitado "admin", abre o catálogo completo de álbuns
-        setAdminMode(true);
-        setAdminAlbums(data.albums || []);
-        setLoading(false);
+      if (data?.mode === 'admin' && isGenericAdminKeyword) {
+        // Nome em branco ou "admin": abre o catálogo completo de álbuns
+        await loadAdminAlbums();
+      } else if (data?.ok) {
+        router.push(`/cliente/${formattedSlug}`);
         return;
+      } else if (data?.reason === 'email') {
+        // Senha certa, mas o álbum pede e-mail: a tela do álbum completa o acesso
+        sessionStorage.setItem(`pending_pwd_${formattedSlug}`, password);
+        router.push(`/cliente/${formattedSlug}`);
+        return;
+      } else {
+        setErrorMessage(
+          data?.reason === 'password'
+            ? 'Galeria não encontrada ou senha incorreta'
+            : 'Erro ao verificar. Tente novamente.'
+        );
       }
     } catch {
-      // Se não for admin, segue fluxo normal do cliente
+      setErrorMessage('Erro de rede. Tente novamente.');
     }
     setLoading(false);
-
-    if (!formattedSlug) return;
-
-    localStorage.setItem(`temp_pwd_${formattedSlug}`, password);
-    router.push(`/cliente/${formattedSlug}`);
   };
 
   const handleExitAdmin = () => {
-    sessionStorage.removeItem('artur_admin_ghost');
-    sessionStorage.removeItem('artur_admin_ghost_pwd');
+    fetch('/api/admin-albums', { method: 'DELETE' }).catch(() => {});
     setAdminMode(false);
     setAdminAlbums([]);
     setPassword('');
@@ -220,6 +207,10 @@ export default function ClientHubPage() {
                 required
               />
             </div>
+
+            {errorMessage && (
+              <p className="text-red-500 text-xs uppercase font-bold tracking-widest">{errorMessage}</p>
+            )}
 
             <button 
               type="submit"
