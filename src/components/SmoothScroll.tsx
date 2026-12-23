@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 
 export default function SmoothScroll() {
-  useEffect(() => {
+  const pathname = usePathname();
+
+  // Recomeça a cada página: sem isso, o embalo da rolagem anterior continua
+  // depois do clique e a página nova abre no meio em vez de no início.
+  useLayoutEffect(() => {
     // Respeita a preferência de acessibilidade: sem smooth scroll para quem pede menos movimento
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -18,17 +23,19 @@ export default function SmoothScroll() {
       touchMultiplier: 2,
     });
 
+    let frame = 0;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      frame = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    frame = requestAnimationFrame(raf);
 
     return () => {
+      cancelAnimationFrame(frame);
       lenis.destroy();
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
