@@ -122,6 +122,7 @@ export default function LightboxGallery({ images, projects = [] }: { images: Lig
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
+            data-lenis-prevent
             className="fixed inset-0 z-[110] bg-neutral-950/95 backdrop-blur-md flex items-center justify-center p-4 select-none"
             onClick={close}
             onContextMenu={(e) => e.preventDefault()}
@@ -142,7 +143,7 @@ export default function LightboxGallery({ images, projects = [] }: { images: Lig
                 }}
                 aria-label="Fechar visualização"
               >
-                <span className="hidden sm:inline text-[10px] font-semibold">Fechar</span>
+                <span className="hidden sm:inline text-[11px] font-semibold">Fechar</span>
                 <span className="text-lg leading-none group-hover:rotate-90 transition-transform duration-300">&times;</span>
               </button>
             </div>
@@ -197,7 +198,7 @@ export default function LightboxGallery({ images, projects = [] }: { images: Lig
 
             {/* Dica de Swipe no Mobile */}
             {images.length > 1 && (
-              <div className="sm:hidden absolute bottom-5 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.25em] text-white/40 pointer-events-none">
+              <div className="sm:hidden absolute bottom-5 left-1/2 -translate-x-1/2 text-[11px] uppercase tracking-[0.25em] text-white/40 pointer-events-none">
                 Deslize para navegar
               </div>
             )}

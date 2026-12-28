@@ -3,7 +3,7 @@ import { getServerClient } from "@/lib/server/sanity";
 import { albumRequiresEmail, getAlbumSession, hasAdminSession } from "@/lib/server/access";
 import { notFound } from "next/navigation";
 import ClientGalleryApp from "@/components/ClientGalleryApp";
-import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
 
 export const revalidate = 0;
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -53,17 +53,17 @@ export default async function ClientAlbumPage({ params }: { params: Promise<{ sl
   };
 
   return (
-    <div className="w-full pt-8">
-      <div className="text-center space-y-4 mb-10">
-        <Link href="/" className="text-gray-400 hover:text-black uppercase tracking-widest text-xs transition-colors inline-block">
-          &larr; Voltar ao Portfólio
-        </Link>
-        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tighter uppercase">{album.title}</h1>
-        <p className="text-xs tracking-widest uppercase text-gray-400">Área Exclusiva do Cliente</p>
-      </div>
+    <div className="w-full space-y-10 pt-6">
+      <PageHeader
+        titulo={album.title}
+        apoio="Área exclusiva do cliente"
+        voltar={{ href: "/", texto: "Voltar ao portfólio" }}
+      />
 
       {/* O componente Client lida com a Senha e com a Seleção */}
-      <ClientGalleryApp key={access} album={album} access={access} clientEmail={session?.email || ""} />
+      <div className="bleed-grid">
+        <ClientGalleryApp key={access} album={album} access={access} clientEmail={session?.email || ""} />
+      </div>
     </div>
   );
 }

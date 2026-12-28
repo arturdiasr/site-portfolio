@@ -6,9 +6,11 @@ import { usePathname } from "next/navigation";
 export default function WhatsAppWidget() {
   const [showBubble, setShowBubble] = useState(false);
   const [pastHero, setPastHero] = useState(false);
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   // Na página inicial, só aparece depois da foto de abertura, que já tem o botão de orçamento
-  const hidden = isHome && !pastHero;
+  // No álbum do cliente, não aparece para não cobrir o botão de enviar a seleção
+  const hidden = pathname.startsWith("/cliente/") || (isHome && !pastHero);
 
   useEffect(() => {
     const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.6);

@@ -11,7 +11,7 @@ export default function Footer() {
         </Link>
 
         {/* Copyright */}
-        <div className="text-center text-xs text-gray-400 uppercase tracking-widest">
+        <div className="text-center text-xs text-gray-500 uppercase tracking-widest">
           © {new Date().getFullYear()} Artur Dias Fotografia. Todos os direitos reservados.
         </div>
       </div>

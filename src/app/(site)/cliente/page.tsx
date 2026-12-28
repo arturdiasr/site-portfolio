@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import PageHeader from '@/components/PageHeader';
 
 type AdminAlbumSummary = {
   _id: string;
@@ -104,21 +105,17 @@ export default function ClientHubPage() {
   });
 
   return (
-    <div className="w-full pt-8 pb-32 flex flex-col items-center justify-center min-h-[70vh]">
-      <div className="text-center space-y-4 mb-10">
-        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tighter uppercase">Área do Cliente</h1>
-        <p className="text-xs tracking-widest uppercase text-gray-400">
-          {adminMode
-            ? 'Modo Fantasma Admin • Visualização Sem Rastros'
-            : 'Acesse suas fotografias privadas'}
-        </p>
-      </div>
+    <div className="w-full space-y-10 pt-6 pb-32 min-h-[70vh]">
+      <PageHeader
+        titulo="Área do Cliente"
+        apoio={adminMode ? 'Modo fantasma admin: visualização sem rastros' : 'Acesse suas fotografias privadas'}
+      />
 
       {adminMode ? (
-        <div className="bg-white p-6 sm:p-10 max-w-4xl w-full shadow-2xl border border-gray-100">
+        <div className="bleed-grid bg-white p-6 sm:p-10 max-w-4xl w-full shadow-2xl border border-gray-100">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-gray-100">
             <div>
-              <div className="inline-flex items-center gap-2 bg-neutral-900 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 mb-2">
+              <div className="inline-flex items-center gap-2 bg-neutral-900 text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1 mb-2">
                 <span>👁️ Modo Admin Invisível Ativo</span>
               </div>
               <p className="text-xs text-gray-500">
@@ -145,11 +142,11 @@ export default function ClientHubPage() {
           </div>
 
           {filteredAlbums.length === 0 ? (
-            <p className="text-center text-gray-400 py-12 text-sm">
+            <p className="text-center text-gray-500 py-12 text-sm">
               Nenhum álbum encontrado.
             </p>
           ) : (
-            <div className="divide-y divide-gray-100 max-h-[60vh] overflow-y-auto">
+            <div data-lenis-prevent className="divide-y divide-gray-100 max-h-[60vh] overflow-y-auto overscroll-contain">
               {filteredAlbums.map((album) => (
                 <div
                   key={album._id}
@@ -164,7 +161,7 @@ export default function ClientHubPage() {
                         {album.photoCount || 0} arquivos
                       </span>
                     </div>
-                    <p className="text-xs text-gray-400 font-mono">
+                    <p className="text-xs text-gray-500 font-mono">
                       /cliente/{album.slug} • Senha do cliente: <strong className="text-gray-600">{album.password}</strong>
                     </p>
                   </div>
@@ -183,7 +180,7 @@ export default function ClientHubPage() {
           )}
         </div>
       ) : (
-        <div className="bg-white p-10 md:p-14 max-w-md w-full shadow-2xl border border-gray-100 flex flex-col items-center text-center">
+        <div className="bleed-grid bg-white p-10 md:p-14 max-w-md w-full shadow-2xl border border-gray-100 flex flex-col items-center text-center">
           <form onSubmit={handleAccess} className="w-full flex flex-col gap-6">
             <div className="text-left w-full">
               <label className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-2 block">Nome ou Link da Galeria</label>

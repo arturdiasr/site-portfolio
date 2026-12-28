@@ -1,9 +1,10 @@
 import { client } from "@/sanity/lib/client";
 import type { Metadata } from "next";
 import { imageRatio, shareImage, urlForImage } from "@/sanity/lib/image";
-import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
 import LightboxGallery from "@/components/LightboxGallery";
+import GalleryCta from "@/components/GalleryCta";
+import PageHeader from "@/components/PageHeader";
 
 export const revalidate = 0;
 
@@ -65,20 +66,17 @@ export default async function CategoriaPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="w-full space-y-8 pt-6 pb-20">
-      <div className="bleed-grid space-y-3">
-        <Link href="/#portfolio" className="text-gray-500 hover:text-black text-sm transition-colors inline-block">
-          &larr; Todas as categorias
-        </Link>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter">{category.title}</h1>
-      </div>
+      <PageHeader titulo={category.title} voltar={{ href: "/#portfolio", texto: "Todas as categorias" }} />
 
       {subGalleries.length === 0 && looseImages.length === 0 ? (
-        <p className="text-center text-gray-400 py-20 border border-dashed border-gray-200">
+        <p className="text-center text-gray-500 py-20 border border-dashed border-gray-200">
           Nenhuma foto ou galeria encontrada nesta categoria.
         </p>
       ) : (
         <LightboxGallery images={looseImages} projects={projects} />
       )}
+
+      <GalleryCta assunto={category.title} />
     </div>
   );
 }

@@ -268,10 +268,10 @@ export default async function Portfolio() {
 
         {/* Seção Pré-Footer de Conversão */}
         <section className="w-full max-w-4xl mx-auto py-20 px-6 text-center border-t border-neutral-100">
-          <span className="text-xs uppercase tracking-widest text-gray-400 font-bold block mb-3">
+          <span className="text-xs uppercase tracking-widest text-gray-500 font-bold block mb-3">
             Disponibilidade para Novos Projetos
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl text-black font-extrabold tracking-tighter uppercase mb-5">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl text-black font-extrabold tracking-tighter text-balance mb-5">
             Vamos criar memórias e imagens inesquecíveis juntos?
           </h2>
           <p className="text-gray-500 text-sm max-w-xl mx-auto leading-relaxed mb-9">

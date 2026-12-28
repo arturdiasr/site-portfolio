@@ -1,17 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function ScrollToTop() {
-  const [isVisible, setIsVisible] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  // No álbum do cliente, ficaria sobre os controles de seleção
+  const inAlbum = usePathname().startsWith('/cliente/');
+  const isVisible = scrolled && !inAlbum;
 
   useEffect(() => {
     const toggleVisibility = () => {
       // Aparece após o usuário rolar 400px para baixo
       if (window.scrollY > 400) {
-        setIsVisible(true);
+        setScrolled(true);
       } else {
-        setIsVisible(false);
+        setScrolled(false);
       }
     };
 

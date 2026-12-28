@@ -5,8 +5,8 @@ export default function TestimonialsSection({ testimonials }: { testimonials: Te
 
   return (
     <section className="w-full max-w-6xl mx-auto px-6 pb-20 pt-4">
-      <h2 className="text-center text-2xl md:text-3xl font-extrabold tracking-tighter uppercase mb-2">Quem já trabalhou comigo</h2>
-      <p className="text-center text-xs tracking-widest uppercase text-gray-400 mb-10">Depoimentos de clientes</p>
+      <h2 className="text-center text-2xl md:text-3xl font-extrabold tracking-tighter mb-2">Quem já trabalhou comigo</h2>
+      <p className="text-center text-xs tracking-widest uppercase text-gray-500 mb-10">Depoimentos de clientes</p>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {testimonials.map((t) => (

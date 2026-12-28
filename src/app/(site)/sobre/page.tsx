@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import PageHeader from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "Sobre e Contato",
@@ -8,16 +9,13 @@ export const metadata: Metadata = {
 
 export default function SobrePage() {
   return (
-    <div className="w-full pb-20">
-      <div className="pt-8 space-y-4 text-center mb-16">
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter uppercase">Sobre & Contato</h1>
-        <p className="text-gray-500 tracking-widest uppercase text-sm">A pessoa por trás da lente</p>
-      </div>
+    <div className="w-full space-y-10 pt-6 pb-20">
+      <PageHeader titulo="Sobre & Contato" apoio="A pessoa por trás da lente" />
       
       {/* Container com largura máxima menor para aproximar a foto do texto */}
-      <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
+      <div className="bleed-grid grid grid-cols-1 md:grid-cols-[minmax(0,24rem)_minmax(0,32rem)] gap-8 md:gap-12 items-start">
         {/* Foto */}
-        <div className="relative aspect-[4/5] w-full max-w-sm mx-auto md:ml-auto md:mr-0 overflow-hidden shadow-2xl">
+        <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden shadow-2xl">
           <Image 
             src="/artur_perfil.jpg" 
             alt="Artur Dias" 
@@ -28,7 +26,7 @@ export default function SobrePage() {
         </div>
 
         {/* Texto e Contato */}
-        <div className="prose prose-lg text-gray-700 leading-relaxed space-y-6 mx-auto md:mx-0 max-w-lg">
+        <div className="text-base md:text-lg text-gray-700 leading-relaxed space-y-6 max-w-lg">
           <p>
             Nascido em 1993 em Unaí-MG, moro em Brasília desde os 3 anos de idade. Formado em Comunicação Social - Publicidade e Propaganda pela Universidade de Brasília e fotógrafo profissional desde 2013.
           </p>
@@ -47,18 +45,18 @@ export default function SobrePage() {
 
           {/* Seção de Contato incorporada */}
           <div id="contato" className="mt-12 pt-8 border-t border-gray-200">
-            <h2 className="text-2xl font-bold uppercase tracking-widest text-black mb-6">Orçamentos e Contato</h2>
+            <h2 className="text-2xl font-extrabold tracking-tighter text-black mb-6">Orçamentos e Contato</h2>
             <div className="space-y-4 text-base text-gray-800">
               <p className="flex items-center gap-3">
-                <strong className="uppercase tracking-widest text-xs text-gray-400">Email</strong> 
+                <strong className="uppercase tracking-widest text-xs text-gray-500">Email</strong> 
                 <a href="mailto:arturdiasr@gmail.com" className="hover:text-black transition-colors">arturdiasr@gmail.com</a>
               </p>
               <p className="flex items-center gap-3">
-                <strong className="uppercase tracking-widest text-xs text-gray-400">WhatsApp</strong> 
+                <strong className="uppercase tracking-widest text-xs text-gray-500">WhatsApp</strong> 
                 <a href="https://wa.me/5561991071783" className="hover:text-black transition-colors" target="_blank" rel="noopener noreferrer">(61) 99107-1783</a>
               </p>
               <p className="flex items-center gap-3">
-                <strong className="uppercase tracking-widest text-xs text-gray-400">Instagram</strong> 
+                <strong className="uppercase tracking-widest text-xs text-gray-500">Instagram</strong> 
                 <a href="https://www.instagram.com/arturdias/" className="hover:text-black transition-colors" target="_blank" rel="noopener noreferrer">@arturdias</a>
               </p>
             </div>

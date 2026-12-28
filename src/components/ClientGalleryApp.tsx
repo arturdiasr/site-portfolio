@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { urlForImage } from "@/sanity/lib/image";
 import { stripExt } from "@/lib/photoComments";
+import SanityImage from "@/components/SanityImage";
 
 type ClientAlbumItem = {
   _type?: string;
@@ -31,6 +32,10 @@ const isVideoItem = (item?: ClientAlbumItem) => {
     /\.(mp4|mov|webm|m4v|ogg)$/i.test(item.originalFilename || item.url || '')
   );
 };
+
+// Versão leve da foto, no tamanho em que ela aparece. GIFs ficam no original para manter a animação.
+const lightUrl = (item: ClientAlbumItem, params = '') =>
+  item.mimeType === 'image/gif' ? item.url : `${item.url}?auto=format&fit=max${params}`;
 
 type ClientGalleryProps = {
   album: ClientAlbumData;
@@ -281,6 +286,16 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
 
     return () => clearTimeout(timer);
   }, [selectedFiles, photoComments, album.slug, isClient, isAuthenticated, isAdminGhost]);
+
+  const lightboxOpen = selectedIndex !== null;
+  // Trava a página atrás enquanto a janela está aberta
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [lightboxOpen]);
 
   // Keyboard events for Lightbox
   useEffect(() => {
@@ -591,9 +606,9 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
             </svg>
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-32">
+        <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 pb-32">
           {selectedFiles.length === 0 ? (
-            <p className="text-neutral-400 text-xs text-center mt-10 uppercase tracking-[0.2em]">
+            <p className="text-neutral-500 text-xs text-center mt-10 uppercase tracking-[0.2em]">
               Nenhuma foto selecionada.
             </p>
           ) : (
@@ -618,7 +633,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                           className="w-14 h-14 object-cover rounded-xs shadow-xs bg-neutral-900 shrink-0"
                         />
                       ) : (
-                        <img src={img.url} alt={filename} className="w-14 h-14 object-cover rounded-xs shadow-xs shrink-0" />
+                        <img src={lightUrl(img, '&w=112&q=75')} alt={filename} className="w-14 h-14 object-cover rounded-xs shadow-xs shrink-0" />
                       )
                     ) : (
                       <div className="w-14 h-14 bg-neutral-200 rounded-xs shrink-0" />
@@ -628,7 +643,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                     </span>
                     <button
                       onClick={() => toggleSelection(filename)}
-                      className="text-neutral-400 hover:text-red-500 transition-colors p-2 cursor-pointer"
+                      className="text-neutral-500 hover:text-red-500 transition-colors p-2 cursor-pointer"
                       title="Remover da seleção"
                     >
                       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -642,7 +657,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                       value={commentValue}
                       onChange={(e) => updatePhotoComment(filename, e.target.value)}
                       placeholder="Comentário (ex: remover objeto, ajuste...)"
-                      className="w-full text-xs bg-white border border-neutral-200 focus:border-neutral-900 rounded-xs px-2.5 py-1.5 text-neutral-800 placeholder:text-neutral-400 focus:outline-none resize-none transition-colors"
+                      className="w-full text-xs bg-white border border-neutral-200 focus:border-neutral-900 rounded-xs px-2.5 py-1.5 text-neutral-800 placeholder:text-neutral-500 focus:outline-none resize-none transition-colors"
                     />
                   </div>
                 </div>
@@ -675,6 +690,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
+            data-lenis-prevent
             className="fixed inset-0 z-[110] bg-neutral-950/95 flex items-center justify-center p-4 backdrop-blur-md select-none"
             onClick={() => {
               setCommentDrawerOpen(false);
@@ -704,7 +720,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                   setSelectedIndex(null);
                 }}
               >
-                <span className="hidden sm:inline text-[10px] font-semibold">Fechar</span>
+                <span className="hidden sm:inline text-[11px] font-semibold">Fechar</span>
                 <span className="text-lg leading-none">&times;</span>
               </button>
             </div>
@@ -731,7 +747,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.2 }}
-                src={album.images[selectedIndex].url}
+                src={lightUrl(album.images[selectedIndex], '&w=2048&q=85')}
                 alt={album.images[selectedIndex].originalFilename}
                 className="max-w-full max-h-[82vh] object-contain select-none shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
@@ -771,7 +787,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                 className="absolute bottom-24 left-1/2 -translate-x-1/2 z-[125] w-[calc(100%-2rem)] max-w-md bg-neutral-900/95 backdrop-blur-md border border-white/15 rounded-xs p-4 shadow-2xl text-white"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-300 truncate">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-neutral-300 truncate">
                     Comentário • {stripExt(album.images[selectedIndex].originalFilename)}
                   </span>
                   <button
@@ -793,13 +809,13 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                   className="w-full bg-black/50 border border-white/20 focus:border-white/60 rounded-xs p-3 text-sm text-white placeholder:text-neutral-400 focus:outline-none resize-none"
                 />
                 <div className="flex items-center justify-between mt-2.5">
-                  <span className="text-[10px] text-neutral-400">
+                  <span className="text-[11px] text-neutral-400">
                     Salvo automaticamente na sua seleção
                   </span>
                   <button
                     type="button"
                     onClick={() => setCommentDrawerOpen(false)}
-                    className="px-3.5 py-1.5 bg-white text-black text-[10px] font-bold uppercase tracking-[0.2em] rounded-xs hover:bg-neutral-200 transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 bg-white text-black text-[11px] font-bold uppercase tracking-[0.2em] rounded-xs hover:bg-neutral-200 transition-colors cursor-pointer"
                   >
                     Concluir
                   </button>
@@ -887,7 +903,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
       {/* Barra de Controle de Visualização / Zoom da Grade (Sticky) */}
       <div className="sticky top-4 z-30 mb-8 flex justify-center pointer-events-none">
         <div className="pointer-events-auto bg-white/90 backdrop-blur-md border border-neutral-200/90 shadow-[0_8px_30px_rgb(0,0,0,0.06)] px-4 py-2.5 md:px-6 md:py-3 rounded-full flex items-center gap-3 md:gap-4 transition-all">
-          <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500 select-none">
+          <span className="hidden sm:inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-500 select-none">
             Tamanho
           </span>
 
@@ -935,7 +951,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
             </svg>
           </button>
 
-          <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 border-l border-neutral-200 pl-3 select-none min-w-[62px] text-center">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 border-l border-neutral-200 pl-3 select-none min-w-[62px] text-center">
             {activeCols} {activeCols === 1 ? 'coluna' : 'colunas'}
           </span>
         </div>
@@ -1014,7 +1030,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                     isSelected ? 'brightness-90 scale-[0.985]' : 'group-hover:scale-[1.02]'
                   }`}
                 />
-              ) : (
+              ) : img.mimeType === 'image/gif' ? (
                 <img
                   src={img.url}
                   alt={fileKey}
@@ -1023,12 +1039,22 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                   }`}
                   loading="lazy"
                 />
+              ) : (
+                <SanityImage
+                  src={lightUrl(img)}
+                  alt={fileKey}
+                  fill
+                  sizes={`${Math.round(masonryLayout.colWidth)}px`}
+                  className={`object-cover transition-all duration-500 ${
+                    isSelected ? 'brightness-90 scale-[0.985]' : 'group-hover:scale-[1.02]'
+                  }`}
+                />
               )}
 
               {isVideo && !isSelected && (
                 <div
                   className={`absolute ${
-                    isCompactCard ? 'top-2 left-2 px-1.5 py-0.5 text-[8px]' : 'top-3.5 left-3.5 px-2.5 py-1 text-[9px]'
+                    isCompactCard ? 'top-2 left-2 px-1.5 py-0.5 text-[11px]' : 'top-3.5 left-3.5 px-2.5 py-1 text-[11px]'
                   } bg-black/55 backdrop-blur-sm text-white uppercase tracking-[0.2em] font-semibold flex items-center gap-1 pointer-events-none z-10`}
                 >
                   <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
@@ -1073,7 +1099,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
               {/* Nome do Arquivo Discreto na Base */}
               <div
                 className={`absolute ${
-                  isCompactCard ? 'bottom-1.5 left-1.5 px-1.5 py-0.5 text-[8px]' : 'bottom-3 left-3 px-2.5 py-1 text-[10px]'
+                  isCompactCard ? 'bottom-1.5 left-1.5 px-1.5 py-0.5 text-[11px]' : 'bottom-3 left-3 px-2.5 py-1 text-[11px]'
                 } bg-black/55 backdrop-blur-sm text-white font-mono tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none truncate max-w-[70%]`}
               >
                 {fileKey || 'S/ NOME'}
@@ -1108,7 +1134,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                       />
                     </svg>
                     {!isCompactCard && hasComment && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider">Nota</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider">Nota</span>
                     )}
                   </button>
                 );
@@ -1119,7 +1145,7 @@ export default function ClientGalleryApp({ album, access, clientEmail }: ClientG
                 <div className="absolute inset-0 ring-2 ring-black/85 ring-inset pointer-events-none transition-all duration-300">
                   <div
                     className={`absolute ${
-                      isCompactCard ? 'top-2 left-2 px-1.5 py-1 text-[8px]' : 'top-3.5 left-3.5 px-2.5 py-1.5 text-[9px]'
+                      isCompactCard ? 'top-2 left-2 px-1.5 py-1 text-[11px]' : 'top-3.5 left-3.5 px-2.5 py-1.5 text-[11px]'
                     } bg-black text-white uppercase tracking-[0.22em] font-bold flex items-center gap-1.5 shadow-md`}
                   >
                     <svg className="w-3 h-3 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

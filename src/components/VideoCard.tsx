@@ -50,6 +50,20 @@ export default function VideoCard({ video, aspectClass }: { video: VideoItem, as
     }
   }, [shouldAutoplayMobile, isMobile]);
 
+  // Com o vídeo aberto: Esc fecha e a página atrás não rola
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
   const handleMouseEnter = () => {
     setIsHovered(true);
     // Para vídeos nativos no desktop, nós vamos fazer o scrubbing, não precisa dar play.
@@ -125,6 +139,7 @@ export default function VideoCard({ video, aspectClass }: { video: VideoItem, as
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-lenis-prevent
             className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4 md:p-10 backdrop-blur-md"
             onClick={() => setIsOpen(false)}
           >
@@ -136,6 +151,8 @@ export default function VideoCard({ video, aspectClass }: { video: VideoItem, as
             />
 
             <button 
+              type="button"
+              aria-label="Fechar"
               className="absolute top-6 right-6 text-white text-4xl hover:text-gray-300 transition-colors z-[110]"
               onClick={() => setIsOpen(false)}
             >

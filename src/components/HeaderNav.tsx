@@ -191,6 +191,7 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            data-lenis-prevent
             className="fixed inset-0 z-[120] bg-white text-black flex flex-col justify-between p-8 overflow-y-auto md:hidden"
           >
             {/* Topo da Gaveta */}
@@ -211,7 +212,7 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
             {/* Links Principais */}
             <div className="my-auto py-8 space-y-8">
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-neutral-400 font-bold mb-4">
+                <p className="text-[11px] uppercase tracking-widest text-neutral-500 font-bold mb-4">
                   Navegação
                 </p>
                 <nav className="flex flex-col space-y-5">
@@ -237,7 +238,7 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
                               : 'text-neutral-500 hover:text-black font-medium'
                           }`}
                         >
-                          <span className="text-[10px] text-neutral-300 font-bold">
+                          <span className="text-[11px] text-neutral-500 font-bold">
                             {String(idx + 1).padStart(2, '0')}
                           </span>
                           {c.title}
@@ -253,7 +254,7 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
                               : 'text-neutral-500 hover:text-black font-medium'
                           }`}
                         >
-                          <span className="text-[10px] text-neutral-300 font-bold">
+                          <span className="text-[11px] text-neutral-500 font-bold">
                             {String(categories.length + 1).padStart(2, '0')}
                           </span>
                           Vídeos
@@ -284,12 +285,12 @@ export default function HeaderNav({ categories, videoCount }: HeaderNavProps) {
             {/* Rodapé da Gaveta com Contato Direto */}
             <div className="pt-6 border-t border-neutral-100 flex flex-col gap-3">
               <div className="flex items-center justify-between text-xs text-neutral-500 mb-1">
-                <span className="uppercase tracking-widest text-[10px] font-bold">Brasília • DF</span>
+                <span className="uppercase tracking-widest text-[11px] font-bold">Brasília • DF</span>
                 <a
                   href="https://www.instagram.com/arturdias/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="uppercase tracking-widest text-[10px] font-bold text-black hover:underline"
+                  className="uppercase tracking-widest text-[11px] font-bold text-black hover:underline"
                 >
                   Instagram @arturdias &rarr;
                 </a>

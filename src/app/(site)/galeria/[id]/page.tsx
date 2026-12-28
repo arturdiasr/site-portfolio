@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { imageRatio, shareImage, urlForImage } from "@/sanity/lib/image";
 import { notFound } from "next/navigation";
 import LightboxGallery from "@/components/LightboxGallery";
-import { Link } from "next-view-transitions";
+import GalleryCta from "@/components/GalleryCta";
+import PageHeader from "@/components/PageHeader";
 
 export const revalidate = 0;
 
@@ -56,22 +57,24 @@ export default async function GaleriaPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="w-full space-y-8 pt-6 pb-20">
-      <div className="bleed-grid space-y-3">
-        {gallery.category && (
-          <Link href={`/categoria/${gallery.category._id}`} className="text-gray-500 hover:text-black text-sm transition-colors inline-block">
-            &larr; Voltar para {gallery.category.title}
-          </Link>
-        )}
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter">{gallery.title}</h1>
-      </div>
+      <PageHeader
+        titulo={gallery.title}
+        voltar={
+          gallery.category
+            ? { href: `/categoria/${gallery.category._id}`, texto: `Voltar para ${gallery.category.title}` }
+            : undefined
+        }
+      />
 
       {formattedImages.length === 0 ? (
-        <p className="text-center text-gray-400 py-20 border border-dashed border-gray-200">
+        <p className="text-center text-gray-500 py-20 border border-dashed border-gray-200">
           Nenhuma foto adicionada nesta galeria ainda.
         </p>
       ) : (
         <LightboxGallery images={formattedImages} />
       )}
+
+      <GalleryCta assunto={gallery.title} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 function Star({ filled, className = '' }: { filled: boolean; className?: string }) {
   return (
@@ -12,10 +12,13 @@ function Star({ filled, className = '' }: { filled: boolean; className?: string 
 
 export default function DeliveryApp({
   downloadUrl,
+  abrirAvaliacao = false,
 }: {
   downloadUrl: string | null;
+  /** Link enviado dias depois da entrega: /entrega/<nome>?avaliar=1 */
+  abrirAvaliacao?: boolean;
 }) {
-  const [showReview, setShowReview] = useState(false);
+  const [showReview, setShowReview] = useState(abrirAvaliacao);
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [name, setName] = useState('');
@@ -26,10 +29,18 @@ export default function DeliveryApp({
   const [error, setError] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
 
+  // Trava a página atrás enquanto a janela está aberta
+  useEffect(() => {
+    if (!showReview) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [showReview]);
+
   const handleDownload = () => {
     if (!downloadUrl) return;
     window.open(downloadUrl, '_blank', 'noopener,noreferrer');
-    setTimeout(() => setShowReview(true), 1200);
   };
 
   const handleCopyLink = async () => {
@@ -64,7 +75,7 @@ export default function DeliveryApp({
 
   return (
     <>
-      <div className="max-w-lg mx-auto text-center bg-white shadow-xl p-10 md:p-14 border border-neutral-100">
+      <div className="max-w-lg text-center bg-white shadow-xl p-10 md:p-14 border border-neutral-100">
         {/* Ícone Vetorial Minimalista de Entrega */}
         <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-neutral-50 border border-neutral-200 flex items-center justify-center text-neutral-900">
           <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
@@ -112,7 +123,7 @@ export default function DeliveryApp({
         {!showReview && !done && (
           <button
             onClick={() => setShowReview(true)}
-            className="mt-6 text-xs uppercase tracking-widest text-gray-400 hover:text-black transition-colors cursor-pointer"
+            className="mt-6 text-xs uppercase tracking-widest text-gray-500 hover:text-black transition-colors cursor-pointer"
           >
             Avaliar meu trabalho
           </button>
@@ -121,6 +132,7 @@ export default function DeliveryApp({
 
       {showReview && (
         <div
+          data-lenis-prevent
           className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setShowReview(false)}
         >
@@ -130,7 +142,7 @@ export default function DeliveryApp({
           >
             <button
               onClick={() => setShowReview(false)}
-              className="absolute top-3 right-4 text-2xl text-gray-400 hover:text-black cursor-pointer"
+              className="absolute top-3 right-4 text-2xl text-gray-500 hover:text-black cursor-pointer"
               aria-label="Fechar"
             >
               &times;
